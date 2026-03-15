@@ -1,0 +1,48 @@
+package com.javarush.island.animal;
+
+import com.javarush.island.model.Plant;
+
+import java.util.Map;
+
+public class Duck extends Herbivore {
+
+    private static Map<Class<? extends Animal>, Integer> huntingSuccess = Map.ofEntries(
+            Map.entry(Wolf.class, 0),
+            Map.entry(Boa.class, 0),
+            Map.entry(Fox.class, 0),
+            Map.entry(Eagle.class, 0),
+            Map.entry(Horse.class, 0),
+            Map.entry(Deer.class, 0),
+            Map.entry(Rabbit.class, 0),
+            Map.entry(Mouse.class, 0),
+            Map.entry(Goat.class, 0),
+            Map.entry(Sheep.class, 0),
+            Map.entry(Bear.class, 0),
+            Map.entry(Buffalo.class, 0),
+            Map.entry(Boar.class, 0),
+            Map.entry(Caterpillar.class, 90),
+            Map.entry(Duck.class, 0)
+    );
+
+    public Duck() {
+        super(100, 4, 15, 200);
+    }
+
+    @Override
+    public void eat() {
+        this.eatPredator();
+        if (!this.isAlive) return;
+
+        while (this.currentSatiety < this.maxSatiety
+                && !this.getLocation().getPlants().isEmpty()) {
+            Plant plant = this.getLocation().getPlants().get(0);
+            this.getLocation().removePlant();
+            this.currentSatiety += plant.getWeight();
+            if (this.currentSatiety > this.maxSatiety) {
+                this.currentSatiety = this.maxSatiety;
+            }
+        }
+    }
+}
+
+
