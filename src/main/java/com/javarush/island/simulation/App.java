@@ -31,6 +31,7 @@ public class App {
             Statistics.printStatistics();
 
             island.nextTurn();
+            Statistics.drop();
             turn++;
         }
 

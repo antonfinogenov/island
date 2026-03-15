@@ -31,13 +31,11 @@ public class Duck extends Herbivore {
     @Override
     public void eat() {
         this.eatPredator();
-        while (this.currentSatiety < this.maxSatiety) {
-            var plantsList = this.getLocation().getPlants();
-            if (plantsList.isEmpty()) {
-                return;
-            }
-            int last = plantsList.size() - 1;
-            Plant plant = plantsList.get(last);
+        if (!this.isAlive) return;
+
+        while (this.currentSatiety < this.maxSatiety
+                && !this.getLocation().getPlants().isEmpty()) {
+            Plant plant = this.getLocation().getPlants().get(0);
             this.getLocation().removePlant();
             this.currentSatiety += plant.getWeight();
             if (this.currentSatiety > this.maxSatiety) {

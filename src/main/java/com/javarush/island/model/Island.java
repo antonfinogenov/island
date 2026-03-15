@@ -120,7 +120,7 @@ public class Island {
                 plants = plants + locations[x][y].getPlants().size();
             }
         }
-        initPlants(10);
+        initPlants(200);
         Statistics.setRemainingPlants(plants);
     }
 

@@ -3,13 +3,13 @@ package com.javarush.island.animal;
 public class Caterpillar extends Herbivore{
 
     public Caterpillar(){
-        super(1, 0, 0, 1000);
+        super(1, 1, 0, 1000);
     }
 
     @Override
     public void eat(){
 
-            if (this.getLocation().getPlants().size() < 1) {
+            if (this.getLocation().getPlants().isEmpty()) {
                 this.isAlive = false;
                 return;
             }

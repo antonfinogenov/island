@@ -10,7 +10,9 @@ public class AppNotSync {
         Island island = new Island();
         island.initIsland();
 
+
         for (int i = 0; i < 20; i++) {
+            Statistics.drop();
 
             for (int x = 0; x < island.WIDTH; x++) {
                 for (int y = 0; y < island.HEIGHT; y++) {

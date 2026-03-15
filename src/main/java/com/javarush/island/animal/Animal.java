@@ -67,9 +67,9 @@ public abstract class Animal {
 
     public void action() {
         this.dropReproduced();
-        this.dropSotiety();
         this.move();
         this.eat();
+        this.dropSotiety();
         this.reproduce();
         this.checkAlive();
 
@@ -167,7 +167,7 @@ public abstract class Animal {
     }
 
 public void dropSotiety(){
-            int newSotiety = this.currentSatiety - (this.maxSatiety/2);
+            int newSotiety = this.currentSatiety - (this.maxSatiety/4);
             if (newSotiety < 0){
                 newSotiety = 0;
             }
