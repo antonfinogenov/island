@@ -3,6 +3,7 @@ package com.javarush.island.animal;
 import com.javarush.island.config.InitialConfig;
 import com.javarush.island.model.Island;
 import com.javarush.island.model.Location;
+import com.javarush.island.simulation.AppNotSync;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +18,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public abstract class Animal {
 
     protected Island island;
-    private int lastProcessedGeneration = -1;
+    private volatile int lastActionTurn = -1;
 
     protected int weight;
     protected boolean isAlive = true;
@@ -27,6 +28,7 @@ public abstract class Animal {
     protected int currentSatiety;
     protected Location location;
     protected static Map<Class<? extends Animal>, Integer> huntingSuccess;
+    protected boolean alreadyReproduced = false;
 
     public Animal(int weight, int speed, int maxSatiety, int maxNumberPerCell) {
         this.weight = weight;
@@ -36,40 +38,90 @@ public abstract class Animal {
         this.currentSatiety = maxSatiety / 2;
     }
 
-//    public void runInThread(Island island) {   // ← передаём остров явно
-//        this.island = island;
-//        new Thread(this::lifeCycle, getClass().getSimpleName() + "-" + hashCode()).start();
-//    }
+    public void runInThread() {
+        new Thread(() -> {
+            while (isAlive && island != null) {
 
-    public void action(){
+                while (lastActionTurn >= island.getCurrentTurn()) {
+                    try {
+                        Thread.sleep(5);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                }
+
+                try {
+                    action();
+                    checkAlive();
+                    lastActionTurn = island.getCurrentTurn();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            if (location != null) {
+                location.getAnimals().remove(this);
+            }
+        }, getClass().getSimpleName() + "-" + System.identityHashCode(this)).start();
+    }
+
+    public void action() {
+        this.dropReproduced();
+        this.dropSotiety();
         this.move();
         this.eat();
         this.reproduce();
         this.checkAlive();
+
     }
 
     public abstract void eat();
 
     public boolean checkHuntingSuccess(Animal food) {
         boolean result = false;
-        int probability = huntingSuccess.get(food.getClass());
-        int random = ThreadLocalRandom.current().nextInt(0, 100);
-        if (probability >= random) {
-            result = true;
+        try {
+            java.lang.reflect.Field field = this.getClass().getDeclaredField("huntingSuccess");
+            field.setAccessible(true);
+
+            @SuppressWarnings("unchecked")
+            Map<Class<? extends Animal>, Integer> map =
+                    (Map<Class<? extends Animal>, Integer>) field.get(null);
+
+            Integer probability = map.get(food.getClass());
+            if (probability == null) probability = 0;
+
+            int random = ThreadLocalRandom.current().nextInt(0, 100);
+            if (probability >= random) {
+                result = true;
+            }
+        } catch (Exception e) {
+            result = false;
         }
         return result;
     }
 
     public void reproduce() {
-        if (!this.isAlive) {
+        if (!this.isAlive || this.alreadyReproduced) {
+            return;
+        }
+
+        long sameTypeCount = location.getAnimals().stream()
+                .filter(a -> a.getClass() == this.getClass() && a.isAlive)
+                .count();
+
+        if (sameTypeCount >= this.maxNumberPerCell) {
             return;
         }
         for (Animal other : location.getAnimals()) {
-            if (other == this || other.getClass() != this.getClass() || !other.isAlive) continue;
-            if (Math.random() < 0.3) {
+            if (other == this || other.getClass() != this.getClass() || !other.isAlive || other.alreadyReproduced) continue;
+            if (Math.random() < 0.1) {
                 try {
+                    this.alreadyReproduced = true;
                     Animal baby = this.getClass().getDeclaredConstructor().newInstance();
-                    baby.location = this.location;
+                    baby.setIsland(this.island);
+                    baby.setLocation(this.location);
+                    location.getAnimals().add(baby);
+                    baby.runInThread();
                     break;
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -100,26 +152,28 @@ public abstract class Animal {
                 x = Math.min(InitialConfig.getIslandWidth() - 1, x + distance);
                 break;
         }
-        island.addAnimal(this, x, y);
+        island.getInstance().addAnimal(this, x, y);
     }
 
-    public void checkAlive(){
-        if (this.currentSatiety <= 0 && this.maxSatiety != 0){
+    public void checkAlive() {
+        if (this.currentSatiety <= 0 && this.maxSatiety != 0) {
             isAlive = false;
         }
+
     }
 
-//    private void lifeCycle() {
-//        while (isAlive && island.isSimulationRunning()) {
-//
-//            // ждём своего хода
-//            while (island.getGeneration() == lastProcessedGeneration) {
-//                try {
-//                    Thread.sleep(30);
-//                } catch (InterruptedException e) {
-//                    Thread.currentThread().interrupt();
-//                    return;
-//                }
-//            }
+    public void dropReproduced(){
+        this.alreadyReproduced = false;
+    }
 
+public void dropSotiety(){
+            int newSotiety = this.currentSatiety - (this.maxSatiety/2);
+            if (newSotiety < 0){
+                newSotiety = 0;
+            }
+            this.currentSatiety = newSotiety;
+        }
 }
+
+
+

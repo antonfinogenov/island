@@ -1,5 +1,7 @@
 package com.javarush.island.animal;
 
+import com.javarush.island.model.Plant;
+
 import java.util.Map;
 
 public class Mouse extends Herbivore {
@@ -28,15 +30,24 @@ public class Mouse extends Herbivore {
 
     @Override
     public void eat() {
-        this.eatPredator();
-        while (this.currentSatiety < this.maxSatiety) {
-            if (this.getLocation().getPlants().size() < 1) {
-                return;
-            }
-            int last = this.getLocation().getPlants().size() - 1;
-            this.getLocation().getPlants().get(last).eatPart(this.maxSatiety - this.maxSatiety);
-            if (this.getLocation().getPlants().get(last).getWeight() <= 0) {
+        if (!this.isAlive) return;
+
+        eatPredator();  // оставляем как было (гусеницы)
+
+        var plantsList = this.getLocation().getPlants();
+        while (this.currentSatiety < this.maxSatiety && !plantsList.isEmpty()) {
+            int last = plantsList.size() - 1;
+            Plant plant = plantsList.get(last);
+
+
+            plant.eatPart(this.maxSatiety - this.currentSatiety);
+
+            if (plant.getWeight() <= 0) {
                 this.getLocation().removePlant();
+            }
+
+            this.currentSatiety += 1;
+            if (this.currentSatiety > this.maxSatiety) {
                 this.currentSatiety = this.maxSatiety;
             }
         }

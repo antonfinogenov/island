@@ -10,17 +10,20 @@ public abstract class Herbivore extends Animal {
     }
 
     @Override
-    public void eat() {
+   public void eat() {
         if (!this.isAlive) {
             return;
         }
         while (this.currentSatiety < this.maxSatiety) {
-            if (this.getLocation().getPlants().size() < 1) {
+            var plantsList = this.getLocation().getPlants();
+            if (plantsList.isEmpty()) {
                 return;
             }
-            int last = this.getLocation().getPlants().size() - 1;
+            int last = plantsList.size() - 1;
+            Plant plant = plantsList.get(last);
             this.getLocation().removePlant();
-            this.currentSatiety = this.currentSatiety + this.getLocation().getPlants().get(last).getWeight();
+            this.currentSatiety += plant.getWeight();
+
 
             if (this.currentSatiety > this.maxSatiety) {
                 this.currentSatiety = this.maxSatiety;

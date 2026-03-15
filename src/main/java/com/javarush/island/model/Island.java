@@ -11,17 +11,24 @@ import java.util.concurrent.ThreadLocalRandom;
 @Slf4j
 public class Island {
 
-    private volatile int generation = 0;           // номер текущего хода
-    private volatile boolean simulationRunning = true;
+    private static Island instance;
+
+    public static Island getInstance() {
+        return instance;
+    }
+
 
     public final int WIDTH = InitialConfig.getIslandWidth();
     public final int HEIGHT = InitialConfig.getIslandHeight();
 
-    private boolean finish = false;
+    private volatile int currentTurn = 0;
+
+   public boolean finish = false;
 
     public Location[][] locations;
 
     public Island() {
+        instance = this;
         locations = new Location[WIDTH][HEIGHT];
         for (int x = 0; x < WIDTH; x++) {
             for (int y = 0; y < HEIGHT; y++) {
@@ -35,7 +42,7 @@ public class Island {
         initAnimals(InitialConfig.getInitialWolf(), Wolf.class);
         initAnimals(InitialConfig.getInitialBoa(), Boa.class);
         initAnimals(InitialConfig.getInitialFox(), Fox.class);
-        initAnimals(InitialConfig.getInitialBear(), Boar.class);
+        initAnimals(InitialConfig.getInitialBear(), Bear.class);
         initAnimals(InitialConfig.getInitialEagle(), Eagle.class);
         initAnimals(InitialConfig.getInitialHorse(), Horse.class);
         initAnimals(InitialConfig.getInitialDeer(), Deer.class);
@@ -113,6 +120,7 @@ public class Island {
                 plants = plants + locations[x][y].getPlants().size();
             }
         }
+        initPlants(10);
         Statistics.setRemainingPlants(plants);
     }
 
@@ -127,6 +135,14 @@ public class Island {
             finish = true;
         }
 
+    }
+
+    public int getCurrentTurn() {
+        return currentTurn;
+    }
+
+    public void nextTurn() {
+        currentTurn++;
     }
 }
 

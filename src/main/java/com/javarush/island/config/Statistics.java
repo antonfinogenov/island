@@ -8,7 +8,8 @@ import java.util.Map;
 
 public class Statistics {
 
-    private static Map<Class<? extends Animal>, Integer> stats = Map.ofEntries(
+    private static final Map<Class<? extends Animal>, Integer> stats =
+            new java.util.concurrent.ConcurrentHashMap<>(Map.ofEntries(
             Map.entry(Wolf.class,       0),
             Map.entry(Boa.class,        0),
             Map.entry(Fox.class,        0),
@@ -24,7 +25,7 @@ public class Statistics {
             Map.entry(Boar.class,      0),
             Map.entry(Caterpillar.class,0),
             Map.entry(Duck.class, 0)
-    );
+    ));
 
     @Getter @Setter
     private static int remainingPlants = 0;

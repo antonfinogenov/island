@@ -1,28 +1,30 @@
 package com.javarush.island.animal;
 
+import com.javarush.island.model.Plant;
+
 import java.util.Map;
 
-public class Duck extends Herbivore{
+public class Duck extends Herbivore {
 
     private static Map<Class<? extends Animal>, Integer> huntingSuccess = Map.ofEntries(
-            Map.entry(Wolf.class,       0),
-            Map.entry(Boa.class,        0),
-            Map.entry(Fox.class,        0),
-            Map.entry(Eagle.class,      0),
-            Map.entry(Horse.class,     0),
-            Map.entry(Deer.class,      0),
-            Map.entry(Rabbit.class,    0),
-            Map.entry(Mouse.class,     0),
-            Map.entry(Goat.class,      0),
-            Map.entry(Sheep.class,     0),
-            Map.entry(Bear.class,      0),
-            Map.entry(Buffalo.class,   0),
-            Map.entry(Boar.class,      0),
-            Map.entry(Caterpillar.class,90),
+            Map.entry(Wolf.class, 0),
+            Map.entry(Boa.class, 0),
+            Map.entry(Fox.class, 0),
+            Map.entry(Eagle.class, 0),
+            Map.entry(Horse.class, 0),
+            Map.entry(Deer.class, 0),
+            Map.entry(Rabbit.class, 0),
+            Map.entry(Mouse.class, 0),
+            Map.entry(Goat.class, 0),
+            Map.entry(Sheep.class, 0),
+            Map.entry(Bear.class, 0),
+            Map.entry(Buffalo.class, 0),
+            Map.entry(Boar.class, 0),
+            Map.entry(Caterpillar.class, 90),
             Map.entry(Duck.class, 0)
     );
 
-    public Duck(){
+    public Duck() {
         super(100, 4, 15, 200);
     }
 
@@ -30,16 +32,19 @@ public class Duck extends Herbivore{
     public void eat() {
         this.eatPredator();
         while (this.currentSatiety < this.maxSatiety) {
-            if (this.getLocation().getPlants().size() < 1) {
+            var plantsList = this.getLocation().getPlants();
+            if (plantsList.isEmpty()) {
                 return;
             }
-            int last = this.getLocation().getPlants().size() - 1;
-            this.getLocation().getPlants().get(last).eatPart(this.maxSatiety - this.maxSatiety);
-            if (this.getLocation().getPlants().get(last).getWeight() <= 0) {
-                this.getLocation().removePlant();
+            int last = plantsList.size() - 1;
+            Plant plant = plantsList.get(last);
+            this.getLocation().removePlant();
+            this.currentSatiety += plant.getWeight();
+            if (this.currentSatiety > this.maxSatiety) {
                 this.currentSatiety = this.maxSatiety;
             }
         }
     }
-
 }
+
+

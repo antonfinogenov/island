@@ -1,5 +1,7 @@
 package com.javarush.island.animal;
 
+import com.javarush.island.model.Plant;
+
 import java.util.Map;
 
 public class Boar extends Herbivore{
@@ -30,13 +32,15 @@ public class Boar extends Herbivore{
     public void eat() {
         this.eatPredator();
         while (this.currentSatiety < this.maxSatiety) {
-            if (this.getLocation().getPlants().size() < 1) {
+            var plantsList = this.getLocation().getPlants();
+            if (plantsList.isEmpty()) {
                 return;
             }
-            int last = this.getLocation().getPlants().size() - 1;
-            this.getLocation().getPlants().get(last).eatPart(this.maxSatiety - this.maxSatiety);
-            if (this.getLocation().getPlants().get(last).getWeight() <= 0) {
-                this.getLocation().removePlant();
+            int last = plantsList.size() - 1;
+            Plant plant = plantsList.get(last);
+            this.getLocation().removePlant();
+            this.currentSatiety += plant.getWeight();
+            if (this.currentSatiety > this.maxSatiety) {
                 this.currentSatiety = this.maxSatiety;
             }
         }
